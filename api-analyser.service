@@ -1,0 +1,25 @@
+[Unit]
+Description=API Traffic Analyser (Docker Compose stack)
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/home/raspberrypi/api-analyser
+User=raspberrypi
+Group=raspberrypi
+TimeoutStartSec=300
+TimeoutStopSec=60
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecStop=/usr/bin/docker compose down
+ExecReload=/usr/bin/docker compose restart
+Restart=on-failure
+RestartSec=30s
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=api-analyser
+
+[Install]
+WantedBy=multi-user.target

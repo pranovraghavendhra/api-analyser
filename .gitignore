@@ -1,0 +1,27 @@
+# Python virtualenv
+venv/
+
+# Logs
+logs/
+
+# Sensitive config - contains tokens
+config/settings.yaml
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Docker volumes (if any local artifacts)
+*.env
+
+# Compiled Python
+capture/__pycache__/
+__pycache__/
+*.pyc
+
+# Active config with tokens
+config/settings.yaml
+
+# Logs
+logs/

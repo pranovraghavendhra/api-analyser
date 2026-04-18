@@ -1,0 +1,49 @@
+flask:
+  port: 5000
+  debug: false
+  endpoints:
+    /api/users:
+      latency_ms: 50
+      failure_rate: 0.05
+    /api/products:
+      latency_ms: 120
+      failure_rate: 0.02
+    /api/orders:
+      latency_ms: 200
+      failure_rate: 0.1
+    /api/health:
+      latency_ms: 10
+      failure_rate: 0.0
+load_generator:
+  target_host: "http://mitmproxy"
+  target_port: 8080
+  requests_per_second: 10
+  duration_seconds: 3600
+  concurrency: 5
+mitmproxy:
+  listen_host: "0.0.0.0"
+  listen_port: 8080
+  target_host: "flask-server"
+  target_port: 5000
+influxdb:
+  url: "http://influxdb:8086"
+  token: "05OMwyE-w38tBC-b9BnsC-jvzjubw3jW10X56HqiSahGqySteY4hZufzOUNfHtRO76xoU9B6jGx0lk4RPznkjg=="
+  org: "apianalyser"
+  bucket: "api_metrics"
+redis:
+  host: "redis"
+  port: 6379
+  db: 0
+  channel: "live_metrics"
+analysis:
+  poll_interval_seconds: 5
+  latency_window_seconds: 100
+  zscore_threshold: 3.0
+  error_rate_threshold: 0.15
+telegram:
+  enabled: true
+  bot_token: "8717899396:AAH8eAIzGc18GZ3-UusM6rhycTlGS8dWrR4"
+  chat_id: "7972199553"
+logging:
+  level: "INFO"
+  file: "/app/logs/analyser.log"

@@ -1,0 +1,157 @@
+
+volumes:
+  influxdb-data:
+  influxdb-config:
+  grafana-data:
+
+networks:
+  analyser-net:
+    driver: bridge
+
+services:
+
+  redis:
+    image: redis:7-alpine
+    container_name: analyser-redis
+    restart: unless-stopped
+    networks:
+      - analyser-net
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: redis-server --save "" --appendonly no
+
+  influxdb:
+    image: influxdb:2.7
+    container_name: analyser-influxdb
+    restart: unless-stopped
+    networks:
+      - analyser-net
+    ports:
+      - "8086:8086"
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+      - influxdb-config:/etc/influxdb2
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE:        setup
+      DOCKER_INFLUXDB_INIT_USERNAME:    admin
+      DOCKER_INFLUXDB_INIT_PASSWORD:    adminpassword
+      DOCKER_INFLUXDB_INIT_ORG:         apianalyser
+      DOCKER_INFLUXDB_INIT_BUCKET:      api_metrics
+      DOCKER_INFLUXDB_INIT_RETENTION:   0
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: "05OMwyE-w38tBC-b9BnsC-jvzjubw3jW10X56HqiSahGqySteY4hZufzOUNfHtRO76xoU9B6jGx0lk4RPznkjg=="
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  grafana:
+    image: grafana/grafana-oss:latest
+    container_name: analyser-grafana
+    restart: unless-stopped
+    networks:
+      - analyser-net
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    environment:
+      GF_SECURITY_ADMIN_USER:     admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP:     "false"
+    depends_on:
+      influxdb:
+        condition: service_healthy
+
+  flask-server:
+    build:
+      context: .
+      dockerfile: docker/flask-server/Dockerfile
+    image: api-analyser/flask-server:latest
+    container_name: analyser-flask
+    restart: unless-stopped
+    networks:
+      - analyser-net
+    volumes:
+      - ./config/settings.docker.yaml:/app/config/settings.yaml:ro
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  mitmproxy:
+    build:
+      context: .
+      dockerfile: docker/mitmproxy/Dockerfile
+    image: api-analyser/mitmproxy:latest
+    container_name: analyser-mitmproxy
+    restart: unless-stopped
+    networks:
+      - analyser-net
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config/settings.docker.yaml:/app/config/settings.yaml:ro
+      - ./logs:/app/logs
+    depends_on:
+      flask-server:
+        condition: service_healthy
+      influxdb:
+        condition: service_healthy
+
+  metrics-engine:
+    build:
+      context: .
+      dockerfile: docker/metrics-engine/Dockerfile
+    image: api-analyser/metrics-engine:latest
+    container_name: analyser-metrics
+    restart: unless-stopped
+    networks:
+      - analyser-net
+    volumes:
+      - ./config/settings.docker.yaml:/app/config/settings.yaml:ro
+      - ./logs:/app/logs
+    depends_on:
+      influxdb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import redis, sys; r = redis.Redis(host='analyser-redis', port=6379, db=0, socket_connect_timeout=3); r.ping() or sys.exit(1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  web-ui:
+    build:
+      context: .
+      dockerfile: docker/web-ui/Dockerfile
+    image: api-analyser/web-ui:latest
+    container_name: analyser-web
+    restart: unless-stopped
+    networks:
+      - analyser-net
+    ports:
+      - "8050:8050"
+    volumes:
+      - ./config/settings.docker.yaml:/app/config/settings.yaml:ro
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8050/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      redis:
+        condition: service_healthy

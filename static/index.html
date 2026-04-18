@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Traffic Analyser</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<div class="app">
+ 
+  <!-- ====================================================================
+       Header
+       ==================================================================== -->
+  <header class="header">
+    <div class="header-left">
+      <div class="header-wordmark">API <span>ANALYSER</span></div>
+      <div class="header-sep"></div>
+      <div class="header-subtitle">Live Traffic · Raspberry Pi 5</div>
+    </div>
+    <div class="header-right">
+      <div class="status-badge">
+        <div id="status-dot" class="status-dot connecting"></div>
+        <span id="status-text">CONNECTING</span>
+      </div>
+      <div id="uptime-badge" class="uptime-badge" title="Connection uptime">
+        <span class="uptime-label">UP</span>
+        <span id="uptime-counter">—</span>
+      </div>
+      <div id="header-ts" class="header-ts">—</div>
+    </div>
+  </header>
+ 
+  <!-- ====================================================================
+       Main
+       ==================================================================== -->
+  <main class="main">
+ 
+    <!-- Summary bar -->
+    <div>
+      <div class="section-label">AGGREGATE — ALL ENDPOINTS</div>
+      <div class="summary-bar">
+        <div class="summary-cell">
+          <div class="metric-label">TOTAL REQ / WINDOW</div>
+          <div id="summary-total" class="metric-value">—</div>
+        </div>
+        <div class="summary-cell">
+          <div class="metric-label">AVG MEAN LATENCY</div>
+          <div id="summary-avg-lat" class="metric-value">—<span class="metric-unit"> ms</span></div>
+        </div>
+        <div class="summary-cell">
+          <div class="metric-label">AVG P95 LATENCY</div>
+          <div id="summary-avg-p95" class="metric-value">—<span class="metric-unit"> ms</span></div>
+        </div>
+        <div class="summary-cell">
+          <div class="metric-label">AVG ERROR RATE</div>
+          <div id="summary-avg-err" class="metric-value">—</div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Endpoint cards -->
+    <div>
+      <div class="section-label">ENDPOINTS</div>
+      <div id="endpoints-grid" class="endpoints-grid">
+        <!-- No-data state — replaced by JS once first message arrives -->
+        <div class="no-data-overlay" style="grid-column: 1 / -1;">
+          <div class="nd-icon">_</div>
+          <div class="nd-msg">AWAITING DATA</div>
+          <div class="nd-sub">
+            Waiting for metrics from the pipeline.<br>
+            Ensure metrics_engine.py is running and publishing to Redis.
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Event log -->
+    <div>
+      <div class="event-log">
+        <div class="event-log-header">
+          <span class="event-log-title">ANOMALY / CRITICAL EVENT LOG</span>
+          <button id="clear-log" class="event-log-clear">CLEAR</button>
+        </div>
+        <div id="event-list" class="event-list">
+          <!-- populated by dashboard.js -->
+        </div>
+      </div>
+    </div>
+ 
+  </main>
+ 
+  <!-- ====================================================================
+       Footer
+       ==================================================================== -->
+  <footer class="footer">
+    <span class="footer-text">
+      API Traffic Analyser &mdash; Phase 4 Web UI &mdash;
+      <a href="http://localhost:3000" target="_blank" rel="noopener">Grafana ↗</a>
+    </span>
+    <span class="footer-text">
+      InfluxDB :8086 &nbsp;·&nbsp; Redis :6379 &nbsp;·&nbsp; mitmproxy :8080 &nbsp;·&nbsp; Flask :5000
+    </span>
+  </footer>
+ 
+</div>
+<div id="spark-tooltip" class="spark-tooltip" aria-hidden="true"></div>
+<script src="/static/dashboard.js"></script>
+</body>
+</html>
