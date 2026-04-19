@@ -27,7 +27,7 @@ mitmproxy:
   target_port: 5000
 influxdb:
   url: "http://influxdb:8086"
-  token: "05OMwyE-w38tBC-b9BnsC-jvzjubw3jW10X56HqiSahGqySteY4hZufzOUNfHtRO76xoU9B6jGx0lk4RPznkjg=="
+  token: "INFLUXDB TOKEN"
   org: "apianalyser"
   bucket: "api_metrics"
 redis:
@@ -42,7 +42,7 @@ analysis:
   error_rate_threshold: 0.15
 telegram:
   enabled: true
-  bot_token: "8717899396:AAH8eAIzGc18GZ3-UusM6rhycTlGS8dWrR4"
+  bot_token: "TELEGRAM BOT TOKEN"
   chat_id: "7972199553"
 logging:
   level: "INFO"
